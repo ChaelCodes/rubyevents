@@ -8,6 +8,19 @@ class WrappedControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "2026"
   end
 
+  test "index shows pages per visit stat instead of countries reached" do
+    Rollup.create!(name: "ahoy_visits", interval: "month", time: Date.new(2026, 6, 1), value: 10)
+    Rollup.create!(name: "ahoy_events", interval: "month", time: Date.new(2026, 6, 1), value: 35)
+    Rails.cache.clear
+
+    get wrapped_path
+
+    assert_response :success
+    assert_select "p", text: "3.5"
+    assert_select "p", text: "Pages per Visit"
+    assert_select "p", text: "Countries Reached", count: 0
+  end
+
   test "index shows sign in link when not logged in" do
     get wrapped_path
 
